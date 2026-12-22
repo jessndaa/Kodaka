@@ -2,104 +2,110 @@
  * Created by Jessy NDAYA on 8/20/2017.
  * last update 10/20/2017.
  */
-.import QtQuick 2.7 as Qt
+// This file is included by MainApp.qml and uses its ids (root, webengine, ...).
 
-var RUN_PROGRAME        = 0x000001
-var WORKSPACE           = 0x000002
-var WORKSPACEtoJS       = 0x000003
-var COMPILEJS           = 0x000004
-var WORKSPACEtoPythons  = 0x000005
-var WORKSPACEtoPHP      = 0x000006
-var WORKSPACEtoJSAndroid =0x000007
-// this part of code transform blockly workspace to xml code, send the code to the web engine
-// and open the KODAKA console
+// Calls a function of Block/AppCore/js/core.js in the workspace page. The page
+// answers later: whatever needs the answer goes in done(value).
+function callWorkSpace(script, done, failed){
+    webengine.engine.runJavaScript(script, function(result){
+        if(result && result.ok){
+            if(done) done(result.value)
+        }
+        else{
+            var error = result ? result.error : qsTr("l'espace de travail ne répond pas")
+            if(failed) failed(error)
+            else root.showError(error)
+        }
+    })
+}
+
+// run the program in the KODAKA console
 function runprograme(){
-    webengine.engine.runJavaScript("run();",function(request){});
-    consoles.open()
+    callWorkSpace("exportCode('JavaScript')", function(code){
+        consoles.start(code)
+    })
 }
 
-// load the runprograme() execute in the KODAKA console
-function playJS(message){
-    if(message==="") return;
-    else {
-        consoles.consoleEngine.runJavaScript("run(\""+ encodeURI(message) +"\");",function(request){});
-    }
-}
-
-// initialize and load the new project template
+// initialize a new project
 function newProject(){
-    webengine.engine.runJavaScript("realoadWorkSpace()",function(request){})
+    callWorkSpace("clearWorkSpace()", function(){
+        root.currentFile = ""
+    })
 }
 
-// this part of code open the file dialogue so that we can load new project(and load the WORKSPACE)
-function openProject(){
-    fileDialog.open()
-}
-
-function loadWorkSpace(script){
-    webengine.engine.runJavaScript("laoadWorkSpace(\""+ encodeURI(script) +"\");",function(request){});
-}
-
-function importKDKWorkSpace(script){
-    webengine.engine.runJavaScript("importWorkSpace(\""+ encodeURI(script) +"\");",function(request){});
-}
-
-// convert the WORKSPACE to js
-function workToJs(){
-     webengine.engine.runJavaScript("exportToJSCode()",function(request){})
-}
-
-function exportToJSCodeAndroid(){
-     webengine.engine.runJavaScript("exportToJSCodeAndroid()",function(request){})
-}
-
-// convert the WORKSPACE to xml so that we can serialize in the kdk form
-function workToXML(){
-     webengine.engine.runJavaScript("getWorkSpaceText()",function(request){})
-}
-
-//this function get the source code and compile that in the Kodaka moc_change_to_js form
-function compileJS(){
-    webengine.engine.runJavaScript("CompileJS()",function(request){})
-}
-
-function workToPython(){
-    webengine.engine.runJavaScript("exportToPython()",function(request){})
-}
-function exportToPHP(){
-    webengine.engine.runJavaScript("exportToPHP()",function(request){})
-}
-
-// execute the web engine query
-// the web engine query
-// bundle the code to a simple JSON object that we can  manupilate easly for fetching c++ action
-// the querry come as {type:Number, text:String}
-// the text content the WorkSpace text and type content as query's type
-// implemented in line 7-13
-function runQuery(file, query){
-    switch(query.type){
-    case RUN_PROGRAME:
-        playJS(query.text)
-        break;
-    case WORKSPACE:
-        Utility.saveFile(file, query.text)
-        break;
-    case WORKSPACEtoJS:
-        Utility.saveFile(file, query.text)
-        break;
-    case WORKSPACEtoPythons:
-        var pyEncodingCode = "# -*- coding: utf-8 -*- \n" + query.text
-        Utility.saveFile(file, pyEncodingCode)
-        break;
-    case WORKSPACEtoPHP:
-        var queryText = "<?php \n" + query.text +" \n?>"
-        Utility.saveFile(file, queryText)
-        break;
-    case COMPILEJS:
-        Utility.saveToComplile(file, query.text)
-        break;
-    default:
-        console.log('ERROR_CODE=>0x0001E0','Query don\'t match....')
-        break;
+// replace the workspace by the content of a file; done() is optional.
+// The current file changes only when the project is loaded, so that a damaged
+// file can never be overwritten by an empty workspace.
+function openFile(file, isExample){
+    var text = Utility.readFile(file)
+    if(text === ""){
+        root.showError(Utility.errorString || qsTr("Le fichier est vide."))
+        return
     }
+    callWorkSpace("loadWorkSpace(" + JSON.stringify(text) + ")", function(){
+        root.currentFile = isExample ? "" : file
+        if(!isExample) root.recentFile = file
+        welcomeDialog.close()
+    })
+}
+
+// add the blocks of a file to the workspace
+function importFile(file){
+    var text = Utility.readFile(file)
+    if(text === ""){
+        root.showError(Utility.errorString || qsTr("Le fichier est vide."))
+        return
+    }
+    callWorkSpace("importWorkSpace(" + JSON.stringify(text) + ")")
+}
+
+// save the workspace (kdk files contain the xml of the blocks)
+function saveProject(file, done, failed){
+    callWorkSpace("getWorkSpaceText()", function(xml){
+        if(Utility.saveFile(file, xml)){
+            root.currentFile = file
+            root.recentFile = file
+            root.closingConfirmed = false
+            if(done) done()
+        }
+        else if(failed) failed(Utility.errorString)
+        else root.showError(Utility.errorString)
+    }, failed)
+}
+
+// language: "JavaScript", "Python" or "PHP"
+function exportTo(language, file){
+    callWorkSpace("exportCode('" + language + "')", function(code){
+        if(language === "Python") code = "# -*- coding: utf-8 -*-\n" + code
+        else if(language === "PHP") code = "<?php\n" + code + "\n?>"
+        if(!Utility.saveFile(file, code)) root.showError(Utility.errorString)
+    })
+}
+
+function compileExe(file){
+    callWorkSpace("exportCode('JavaScript')", function(code){
+        if(Utility.compileApp(file, code)) exeDir.show(file)
+        else root.showError(Utility.errorString)
+    })
+}
+
+function compileApk(file){
+    callWorkSpace("exportCode('JavaScript')", function(code){
+        if(Utility.toAndroidApk(file, code)) apkDir.show(file)
+        else root.showError(Utility.errorString)
+    })
+}
+
+// Automatic save before leaving. finished(error) is always called; error is
+// empty when everything went well.
+function saveBeforeQuit(finished){
+    var failed = function(error){ finished(error) }
+    if(root.currentFile.toString() !== ""){
+        saveProject(root.currentFile, function(){ finished("") }, failed)
+        return
+    }
+    callWorkSpace("isWorkSpaceEmpty()", function(empty){
+        if(empty) finished("")
+        else saveProject(Utility.autosaveFile, function(){ finished("") }, failed)
+    }, failed)
 }

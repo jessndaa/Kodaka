@@ -256,5 +256,14 @@
         <file>Window/LicencingWindowForm.ui.qml</file>
         <file>Window/ButtonType/ButtomLicence.qml</file>
         <file>Material/Tool/deafault/exe_.png</file>
+        <file>Window/Emoji.js</file>
+        <file>Window/CompileBadge.qml</file>
+        <file>Material/Tool/deafault/Android_.png</file>
+        <file>Window/consoleView/images/Pokemon_40px.png</file>
+        <file>exemples/Liste.kdk</file>
+        <file>exemples/table_de_multiplication.kdk</file>
+        <file>exemples/divers.kdk</file>
+        <file>exemples/hello_kodaka.kdk</file>
+        <file>exemples/table_de_sinus.kdk</file>
     </qresource>
 </RCC>

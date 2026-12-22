@@ -1,10 +1,12 @@
-import QtQuick 2.4
-import QtQuick.Controls 2.2
+import QtQuick
+import QtQuick.Controls
 
 Popup {
     closePolicy: Popup.CloseOnEscape
     modal: true
     focus: true
+    contentWidth: 392
+    contentHeight: 212
 
     property alias help: help
     property alias btnNew: btnNew
@@ -127,7 +129,7 @@ Popup {
                         Text {
                             id: text1
                             color: "#fefefe"
-                            text: qsTr("Il n'y a pas des fichier recent")
+                            text: qsTr("Il n'y a pas de fichier récent")
                             font.pixelSize: 10
                             anchors.centerIn: parent
                         }
@@ -154,7 +156,7 @@ Popup {
                                 x: 15
                                 y: 55
                                 color: "#747474"
-                                text: qsTr("Hello word")
+                                text: qsTr("Hello world")
                                 font.pixelSize: 10
                             }
                         }

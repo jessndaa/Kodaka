@@ -1,45 +1,67 @@
 /* code whriten by jessy ndaya */
-import QtQuick 2.7
-import QtQuick.Controls 2.0
-import QtQuick.Layouts 1.3
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
 import "../Material" as Ma
-import QtQuick.Window 2.2
-import Qt.labs.platform 1.0
+import QtQuick.Window
+import QtQuick.Dialogs
 import "../Material/Tool" as Tl
 import "MainApp.js" as Js
-import Qt.labs.settings 1.0
-import QtQml 2.12
+import QtCore
+import QtQml
 ApplicationWindow {
     id:root
     visible: true
     width: 1000
     height: 700
-    // flags: Qt.Popup
-    // TODO: check the load configuration for open file loader
-    Timer{
-        running: !webengine.loading
-        interval: 5000
-        onTriggered: {
-            if(Utility.argFile){
-                root.currentFile = Utility.argFile;
-                root.script = Utility.readFile(root.currentFile)
-                Js.importKDKWorkSpace(root.script)
-                welcomeDialog.close()
-                fileAlreadyExits = true
-            }
-            stop();
-        }
+
+    property url currentFile: ""            // empty: the project was never saved
+    property alias recentFile: saveState.recentFile
+    property bool closingConfirmed: false
+    property url pendingFile: Utility.argFile  // project to open once the page is loaded
+    property bool ready: false              // the workspace page is loaded
+    readonly property string projectName: {
+        var path = currentFile.toString()
+        return path === "" ? "sans titre" : decodeURIComponent(path.substring(path.lastIndexOf("/") + 1))
     }
 
+    x : (Screen.width/2) - (width/2)
+    y : 30
+    title: "Kodaka Studio - " + projectName
+
+    Settings{
+        id:saveState
+        property url recentFile
+    }
+
+    //for the tests
+    readonly property alias consoleWindow: consoles
+    readonly property var api: Js
+    property string lastError
+
+    function showError(message){
+        lastError = message
+        errorDialog.text = message
+        errorDialog.open()
+    }
+
+    MessageDialog{
+        id: errorDialog
+        title: "Kodaka Studio"
+        buttons: MessageDialog.Ok
+    }
+
+    //button to leave the help page
     Rectangle{
         width: 50
         height:50
         x:10
         y:10
+        z:2
         color: "#ff0e7f"
         visible: stack.depth>2
         Text {
-            text:root.script|| qsTr("<")
+            text: "<"
             anchors.centerIn: parent
             font.pixelSize: 20
             color: "white"
@@ -51,19 +73,6 @@ ApplicationWindow {
                 webengine.visible= true
             }
         }
-    }
-    property string currentFile: "sans titre"
-    property string script: ""
-    property bool fileAlreadyExits: false
-    property string currentFileRef:{ if(currentFile ==="sans titre") return saveState.recentFile
-                                     else return currentFile
-                                    }
-    x : (Screen.width/2) - (width/2)
-    y : 30
-    title: qsTr(" - " + root.currentFile)
-    Settings{
-        id:saveState
-        property alias recentFile:root.currentFileRef
     }
 
     // implement the backGround style and make the window more visible
@@ -78,34 +87,18 @@ ApplicationWindow {
     //the welcome window design and moving prospect
     Ma.OpenDialog{
         id:welcomeDialog
-        x:(root.width/2)-200
+        anchors.centerIn: Overlay.overlay
         z:5
         btnNew.onClicked: {
             welcomeDialog.close()
         }
         btnOpen.onClicked: {
-            if (webengine.loading) {
-                error_label.text = "Attendez la fin chargement..."
-                error_label.visible = true
-                return
-            }
-            fileDialog.open()
+            if(checkReady()) fileDialog.open()
         }
         btnRecent.onClicked: {
-            if (webengine.loading) {
-                error_label.text = "Attendez la fin chargement..."
-                error_label.visible = true
-            }
-            else if(saveState.recentFile !== null){
-                root.currentFile = saveState.recentFile
-                root.script = Utility.readFile(saveState.recentFile)
-                Js.loadWorkSpace(root.script)
-                welcomeDialog.close()
-                return
-            }
-            else error_label.visible = true
-
-
+            if(!checkReady()) return
+            if(root.recentFile.toString() === "") showLabel("Il n'y a pas de fichier récent")
+            else Js.openFile(root.recentFile)
         }
         btnExemple.onClicked: {
             swipIndex = 1
@@ -113,255 +106,93 @@ ApplicationWindow {
         back.onClicked: {
             swipIndex=0
         }
-        exListe.onClicked: {
-            getFileToReadAndPlay("Liste.kdk")
+        exListe.onClicked: openExample("Liste.kdk")
+        exMultiplication.onClicked: openExample("table_de_multiplication.kdk")
+        exDivers.onClicked: openExample("divers.kdk")
+        exHelloWord.onClicked: openExample("hello_kodaka.kdk")
+        exTabSin.onClicked: openExample("table_de_sinus.kdk")
+        onAboutToShow: {
+            swipIndex = 0
+            error_label.visible = false
         }
-        exMultiplication.onClicked:  {
-            getFileToReadAndPlay("table_de_multiplication.kdk")
+        function showLabel(message){
+            error_label.text = message
+            error_label.visible = true
         }
-        exDivers.onClicked: {
-            getFileToReadAndPlay("divers.kdk")
+        function checkReady(){
+            if(!root.ready) showLabel("Attendez la fin du chargement...")
+            return root.ready
         }
-        exHelloWord.onClicked: {
-            getFileToReadAndPlay("hello_kodaka.kdk")
-        }
-        exTabSin.onClicked: {
-            getFileToReadAndPlay("table_de_sinus.kdk")
-        }
-        function getFileToReadAndPlay(file){
-            if (webengine.loading) {
-                error_label.text = "Attendez la fin chargement..."
-                error_label.visible = true
-            }
-            else if(saveState.recentFile !== null){
-                console.log(Utility.appDirLoc+"/exemples/"+file)
-                root.script = Utility.readFile("file:///"+Utility.appDirLoc+"/exemples/"+file)
-                Js.loadWorkSpace(root.script)
-                welcomeDialog.close()
-                return
-            }
+        function openExample(name){
+            if(checkReady()) Js.openFile(Utility.exampleFile(name), true)
         }
     }
 
-    // show the executable icon for lunshing, exe compile directorie
-    Rectangle{
+    // icons that open the folder of the compiled program
+    CompileBadge{
         id:exeDir
-        width: 60
-        height: width
-        radius: width/2
-        color:"#1fffa3"
+        z:2
         y: 10
         x:parent.width-width-10
-        anchors.margins: 10
-        state: "notCompile"
-        Image {
-            anchors.centerIn: parent
-            fillMode: Image.PreserveAspectFit
-            width: parent.width * .50
-            height: parent.height*.50
-            source: "../Material/Tool/deafault/exe_.png"
-        }
-        function show(){
-            exeDir.visible = true;
-            exeDir.state="compile";
-        }
-        function hide(){
-            exeDir.visible = false;
-        }
-        Component.onCompleted: {
-            hide();
-            exeDir.state="notCompile";
-        }
-        MouseArea{
-            anchors.fill: parent
-            onClicked: {
-                Utility.showCompileExplorerDir();
-            }
-        }
-        states: [
-            State {
-                name: "notCompile"
-                PropertyChanges { target: exeDir; color: "#ff0e7f" }
-            },
-            State {
-                name: "compile"
-                PropertyChanges { target: exeDir; color: "#1fffa3" }
-            }
-        ]
-        transitions: [
-            Transition {
-                from: "notCompile"
-                to: "compile"
-                ColorAnimation { target: exeDir; duration: 2000; easing.type: Easing.InBounce }
-            },
-            Transition {
-                from: "compile"
-                to: "notCompile"
-                ColorAnimation { target: exeDir; duration: 100}
-            }
-        ]
+        icon: Qt.resolvedUrl("../Material/Tool/deafault/exe_.png")
     }
-
-    // show the executable icon for lunshing, apk compile directorie
-    Rectangle{
+    CompileBadge{
         id:apkDir
-        width: 60
-        height: width
-        radius: width/2
-        color:"#1fffa3"
+        z:2
         y: 10
         x:parent.width-width-10
-        anchors.margins: 10
-        visible: false
-        state: "notCompile"
-        Image {
-            anchors.centerIn: parent
-            fillMode: Image.PreserveAspectFit
-            width: parent.width * .50
-            height: parent.height*.50
-            source: "../Material/Tool/deafault/Android_.png"
-        }
-        function show(){
-            exeDir.visible = true;
-            exeDir.state="compile";
-        }
-        function hide(){
-            exeDir.state = "notCompile";
-            exeDir.visible = false;
-        }
-        Component.onCompleted: {
-            hide();
-            exeDir.state="notCompile";
-        }
-        MouseArea{
-            anchors.fill: parent
-            onClicked: {
-                Utility.showCompileApkExplorerDir();
-            }
-        }
-        states: [
-            State {
-                name: "notCompile"
-                PropertyChanges { target: exeDir; color: "#ff0e7f" }
-            },
-            State {
-                name: "compile"
-                PropertyChanges { target: exeDir; color: "#1fffa3" }
-            }
-        ]
-        transitions: [
-            Transition {
-                from: "notCompile"
-                to: "compile"
-                ColorAnimation { target: exeDir; duration: 2000; easing.type: Easing.InBounce }
-            },
-            Transition {
-                from: "compile"
-                to: "notCompile"
-                ColorAnimation { target: exeDir; duration: 100}
-            }
-        ]
+        icon: Qt.resolvedUrl("../Material/Tool/deafault/Android_.png")
     }
 
     //plateform style file dialogue
-    FileDialog{
-        id:saveDialoge
-        nameFilters: ['"Kodaka (*.kdk)"']
-        fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-           root.currentFile = currentFile
-           webengine.file = currentFile
-           Js.workToXML()
-           fileAlreadyExits = true
-        }
-    }
-    FileDialog{
-        id:compileDialogue
-        nameFilters: ['"Kodaka (*.exe)"']
-        fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-            //register the compile file name so to be ready to compile
-            Utility.readyToCompileFile = currentFile;
-            //register the javascipt file to compile with the kodaka file
-            webengine.file = Utility.appDirLoc+"/platform/jscompile.js";
-            //compile the javascript file and generate the windows's exe file
-            Js.compileJS();
-            //show the icon that visualize in the explorer file
-            exeDir.show();
-        }
-    }
     FileDialogue{
         id:fileDialog
-        onAccepted: {
-            root.currentFile = currentFile
-            root.script = Utility.readFile(root.currentFile)
-            Js.loadWorkSpace(root.script)
-            welcomeDialog.close()
-            fileAlreadyExits = true
-        }
+        onAccepted: Js.openFile(selectedFile)
     }
     FileDialogue{
         id:kdkImportFileDialog
-        onAccepted: {
-            root.script = Utility.readFile(currentFile)
-            Js.importKDKWorkSpace(root.script)
-        }
+        onAccepted: Js.importFile(selectedFile)
     }
     FileDialogue{
-        id:jsExportFileDialog
-        onAccepted: {
-            webengine.file = currentFile
-            Js.workToJs()
-        }
-    }
-    FileDialog{
-        id:saveJSDialogue
-        nameFilters: ['"Kodaka (*.js)"']
+        id:saveDialoge
         fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-           webengine.file = currentFile
-           Js.workToJs()
-        }
+        onAccepted: Js.saveProject(selectedFile)
     }
-    FileDialog{
-        id:savePythonDialogue
-        nameFilters: ['"Kodaka (*.py)"']
+    FileDialogue{
+        id:compileDialogue
+        label: "Windows"
+        extension: "exe"
         fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-           webengine.file = currentFile
-           Js.workToPython()
-        }
+        onAccepted: Js.compileExe(selectedFile)
     }
-    FileDialog{
-        id:savePHPDialogue
-        nameFilters: ['"Kodaka (*.php)"']
-        fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-           webengine.file = currentFile
-           Js.exportToPHP()
-        }
-    }
-    FileDialog{
+    FileDialogue{
         id:androidCompileDialogue
-        nameFilters: ['"Kodaka - Android (*.apk)"']
+        label: "Android"
+        extension: "apk"
         fileMode: FileDialog.SaveFile
-        folder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        onAccepted: {
-            console.log(currentFile)
-            webengine.file ="file:///"+ Utility.appDirLoc+"/build-tools/24.0.3/assets/compile.js"
-            Js.workToJs();
-            Utility.toAndroidApk(currentFile);
-            apkDir.show()
-        }
+        onAccepted: Js.compileApk(selectedFile)
     }
-
-    property bool isMax: false
-    property string blockly:"../Block/AppCore/index.html"
+    FileDialogue{
+        id:saveJSDialogue
+        label: "JavaScript"
+        extension: "js"
+        fileMode: FileDialog.SaveFile
+        onAccepted: Js.exportTo("JavaScript", selectedFile)
+    }
+    FileDialogue{
+        id:savePythonDialogue
+        label: "Python"
+        extension: "py"
+        fileMode: FileDialog.SaveFile
+        onAccepted: Js.exportTo("Python", selectedFile)
+    }
+    FileDialogue{
+        id:savePHPDialogue
+        label: "PHP"
+        extension: "php"
+        fileMode: FileDialog.SaveFile
+        onAccepted: Js.exportTo("PHP", selectedFile)
+    }
 
     StackView {
         id: stack
@@ -377,13 +208,11 @@ ApplicationWindow {
         interval: 4000
         running: true
         onTriggered: {
-            stack.pop()
             stack.push(main)
             toolbar.visible = true
             webengine.open()
-            if(welcomeDialog.visible === false){
-                welcomeDialog.open()
-            }
+            //a project given on the command line replaces the welcome window
+            if(Utility.argFile.toString() === "") welcomeDialog.open()
         }
     }
 
@@ -393,41 +222,24 @@ ApplicationWindow {
         Item{
             // Session Menu style
             Ma.SessionMenu{
-                height: root.height
+                height: parent.height
                 x:0
-                onNewClicked: {
-                    currentFile = "sans titre"
-                    Js.newProject()
-                }
-                onOpenClicked: {
-                    Js.openProject()
-                }
-                onRunClicked: {
-                    Js.runprograme()
-                }
+                onNewClicked: Js.newProject()
+                onOpenClicked: fileDialog.open()
+                onRunClicked: Js.runprograme()
                 onAndroidClicked: {
+                    apkDir.hide()
+                    exeDir.hide()
                     androidCompileDialogue.open()
-
-                    apkDir.hide()
-                    exeDir.hide()
                 }
-
                 onExeClicked: {
-                    compileDialogue.open()
                     exeDir.hide()
                     apkDir.hide()
+                    compileDialogue.open()
                 }
                 onSaveClicked:{
-                    if(!fileAlreadyExits)
-                    saveDialoge.open()
-                    else {
-                        root.currentFile = currentFile
-                        webengine.file = currentFile
-                        Js.workToXML()
-                    }
-                }
-                onDebugCliked: {
-
+                    if(root.currentFile.toString() === "") saveDialoge.open()
+                    else Js.saveProject(root.currentFile)
                 }
                 onHelpClicked: {
                     stack.push(doc)
@@ -436,7 +248,7 @@ ApplicationWindow {
             }
             //loading resouce... engine is load
             Tl.LoaderDesign{
-                visible: webengine.loading
+                visible: !root.ready
             }
         }
     }
@@ -445,18 +257,23 @@ ApplicationWindow {
     // cotent of the blockly workSpace
     Ma.WebEngineCorps{
         id:webengine
-        width:root.width* 0.8
-        height: root.height *0.85
+        width: parent.width * 0.8
+        height: parent.height * 0.92
         anchors.centerIn: parent
-        url: root.blockly
+        url: Qt.resolvedUrl("../Block/AppCore/index.html")
         opacity: 0
-        onLoadingProgressChanged: {
-            if(loadingProgress>80 && !timer.running){
-                welcomeDialog.open()
-            }
+        onLoaded: {
+            root.ready = true
+            if(root.pendingFile.toString() !== "") Js.openFile(root.pendingFile)
+            root.pendingFile = ""
         }
-
-
+        onCrashed: {
+            root.ready = false
+            //the page comes back empty: it must not be saved over the project
+            root.pendingFile = root.currentFile
+            root.currentFile = ""
+            root.showError(qsTr("L'espace de travail s'est arrêté et va être rechargé."))
+        }
     }
     Component{
         id:loadingLogo
@@ -477,36 +294,39 @@ ApplicationWindow {
     // implement the kodaka console
     KodakaConsole{
         id:consoles
-        x: (root.width/2) - (width/2)
-        y:(root.height/2) - (height/2)
+        x: root.x + (root.width - width)/2
+        y: root.y + (root.height - height)/2
         visible: false
-        // function open cosole's window event handler
-        function open(){
-            visible = true
-        }
     }
-    onClosing: {
-        console.log("the current file:   "+currentFile)
-        if(currentFile==="sans titre"){
-            currentFile = "file:///C:/tmp/enregistrement_automatique.kdk"
-            webengine.file = "file:///C:/tmp/enregistrement_automatique.kdk"
-            Js.workToXML()
-        }
-        else{
-            currentFile = currentFile
-            webengine.file = currentFile
-            Js.workToXML()
+
+    // the project is saved before the window really closes
+    onClosing: function(close){
+        if(closingConfirmed || !ready) return
+        close.accepted = false
+        if(quitTimer.running) return
+        quitTimer.start()
+        Js.saveBeforeQuit(function(error){
+            if(closingConfirmed) return
+            quitTimer.stop()
+            closingConfirmed = true
+            if(error === "") root.close()
+            else showError(qsTr("Le projet n'a pas été enregistré : %1\nFermez à nouveau la fenêtre pour quitter quand même.").arg(error))
+        })
+    }
+    //never keep the window open because the page does not answer
+    Timer{
+        id: quitTimer
+        interval: 5000
+        onTriggered: {
+            closingConfirmed = true
+            root.close()
         }
     }
 
     Component{
         id:doc
         Item{
-            LicencingWindow{
-                onBackClicked: {
-                    stack.pop();
-                }
-            }
+            LicencingWindow{}
         }
     }
 
@@ -515,21 +335,17 @@ ApplicationWindow {
         id:appMenu
         height: root.height
         onOpenClicked: {
-            fileAlreadyExits = true
             appMenu.close()
             fileDialog.open()
         }
         onNewClicked: {
-            fileAlreadyExits = false
-            currentFile= "sans titre"
+            appMenu.close()
             Js.newProject()
         }
         onSaveClicked: {
-            fileAlreadyExits = true
             appMenu.close()
             saveDialoge.open()
         }
-
         onKdkImportCliked: {
             appMenu.close()
             kdkImportFileDialog.open()
@@ -555,17 +371,11 @@ ApplicationWindow {
             width: parent.width
             height: parent.height
             window.onCloseCliked: {
-               close()
+               root.close()
             }
             window.onMaximizeCliked: {
-                if(root.isMax){
-                    root.showNormal()
-                    root.isMax = false
-                    return
-                }
-                root.isMax=true;
-                root.showMaximized();
-
+                if(root.visibility === Window.Maximized) root.showNormal()
+                else root.showMaximized()
             }
             window.onMinimizeClicked: {
                 root.showMinimized()
@@ -575,7 +385,7 @@ ApplicationWindow {
         Text {
             text: root.title
             color: "white"
-            x:90
+            x:100
             font.pixelSize: 13
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -585,12 +395,7 @@ ApplicationWindow {
                 source: "../Material/Tool/deafault/menu.png"
                 anchors.centerIn: parent
             }
-            MouseArea{
-                anchors.fill: parent
-                onClicked: {
-                   appMenu.open()
-                }
-            }
+            onClicked: appMenu.open()
         }
     }
 }

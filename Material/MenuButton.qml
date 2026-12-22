@@ -1,5 +1,5 @@
-import QtQuick 2.0
-import QtQuick.Controls 2.2  as T
+import QtQuick
+import QtQuick.Controls as T
 
 /* * this code implement the Degre's Menu Button style
    * and provide some user experence(We call that Design Hack).

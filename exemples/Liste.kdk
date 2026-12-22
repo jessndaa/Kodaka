@@ -1,0 +1,72 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block type="variables_set" x="60" y="60">
+    <field name="VAR">villes</field>
+    <value name="VALUE">
+      <block type="lists_create_with">
+        <mutation items="4"/>
+        <value name="ADD0">
+          <block type="text">
+            <field name="TEXT">Kinshasa</field>
+          </block>
+        </value>
+        <value name="ADD1">
+          <block type="text">
+            <field name="TEXT">Lubumbashi</field>
+          </block>
+        </value>
+        <value name="ADD2">
+          <block type="text">
+            <field name="TEXT">Goma</field>
+          </block>
+        </value>
+        <value name="ADD3">
+          <block type="text">
+            <field name="TEXT">Kisangani</field>
+          </block>
+        </value>
+      </block>
+    </value>
+    <next>
+      <block type="text_print">
+        <value name="TEXT">
+          <block type="text_join">
+            <mutation items="2"/>
+            <value name="ADD0">
+              <block type="text">
+                <field name="TEXT">Nombre de villes : </field>
+              </block>
+            </value>
+            <value name="ADD1">
+              <block type="lists_length">
+                <value name="VALUE">
+                  <block type="variables_get">
+                    <field name="VAR">villes</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <next>
+          <block type="controls_forEach">
+            <field name="VAR">ville</field>
+            <value name="LIST">
+              <block type="variables_get">
+                <field name="VAR">villes</field>
+              </block>
+            </value>
+            <statement name="DO">
+              <block type="text_print">
+                <value name="TEXT">
+                  <block type="variables_get">
+                    <field name="VAR">ville</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </next>
+      </block>
+    </next>
+  </block>
+</xml>

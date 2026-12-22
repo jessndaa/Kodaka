@@ -1,0 +1,80 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block type="variables_set" x="60" y="60">
+    <field name="VAR">nombre</field>
+    <value name="VALUE">
+      <block type="text_prompt_ext">
+        <mutation type="NUMBER"/>
+        <field name="TYPE">NUMBER</field>
+        <value name="TEXT">
+          <block type="text">
+            <field name="TEXT">Table de quel nombre ?</field>
+          </block>
+        </value>
+      </block>
+    </value>
+    <next>
+      <block type="controls_for">
+        <field name="VAR">i</field>
+        <value name="FROM">
+          <block type="math_number">
+            <field name="NUM">1</field>
+          </block>
+        </value>
+        <value name="TO">
+          <block type="math_number">
+            <field name="NUM">10</field>
+          </block>
+        </value>
+        <value name="BY">
+          <block type="math_number">
+            <field name="NUM">1</field>
+          </block>
+        </value>
+        <statement name="DO">
+          <block type="text_print">
+            <value name="TEXT">
+              <block type="text_join">
+                <mutation items="5"/>
+                <value name="ADD0">
+                  <block type="variables_get">
+                    <field name="VAR">nombre</field>
+                  </block>
+                </value>
+                <value name="ADD1">
+                  <block type="text">
+                    <field name="TEXT"> x </field>
+                  </block>
+                </value>
+                <value name="ADD2">
+                  <block type="variables_get">
+                    <field name="VAR">i</field>
+                  </block>
+                </value>
+                <value name="ADD3">
+                  <block type="text">
+                    <field name="TEXT"> = </field>
+                  </block>
+                </value>
+                <value name="ADD4">
+                  <block type="math_arithmetic">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <block type="variables_get">
+                        <field name="VAR">nombre</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get">
+                        <field name="VAR">i</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </statement>
+      </block>
+    </next>
+  </block>
+</xml>

@@ -1,4 +1,4 @@
-import QtQuick 2.7
+import QtQuick
 import "Tool" as Tl
 Rectangle{
     width: 100
@@ -9,13 +9,13 @@ Rectangle{
         height: 20
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        icon: "Tool/deafault/undo.png"
+        icon: Qt.resolvedUrl("Tool/deafault/undo.png")
     }
     Tl.IconButton{
         width: 30
         height: 20
         anchors.centerIn: parent
-        icon: "Tool/deafault/save.png"
+        icon: Qt.resolvedUrl("Tool/deafault/save.png")
     }
     Tl.IconButton{
         width: 20
@@ -23,6 +23,6 @@ Rectangle{
         anchors.rightMargin: 0
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        icon: "Tool/deafault/redo.png"
+        icon: Qt.resolvedUrl("Tool/deafault/redo.png")
     }
 }

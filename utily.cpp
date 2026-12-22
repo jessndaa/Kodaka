@@ -1,130 +1,176 @@
 #include "utily.h"
-#include <QFile>
-#include <QTextStream>
-#include <QDebug>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
-#include <QDirIterator>
+#include <QFileInfo>
 #include <QProcess>
-#include <QDir>
-Utily::Utily(QObject *parent) : QObject(parent)
-{
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QStringDecoder>
+#include <QTemporaryDir>
 
+namespace {
+const QLatin1String runtimeExe("untitled4.exe");
+const QLatin1String runtimeScript("jscompile.js");
 }
 
-Utily::Utily(QString appDirNam)
+Utily::Utily(const QString &appDir, QObject *parent)
+    : QObject(parent), _appDir(appDir)
 {
-    _appDirLoc = appDirNam;
-    _appDirName = appDirNam;
-    qDebug()<<_appDirName;
 }
 
-QString Utily::readFile(const QString& file){
-    auto url =  resolveUrl(file);
-    QFile fileFetch(url);
-    if (!fileFetch.open(QIODevice::ReadOnly | QIODevice::Text))
-        return QString("");
-    QTextStream in(&fileFetch);
-    QString line;
-    while (!in.atEnd())
-        line += in.readLine();
-    return line;
+bool Utily::fail(const QString &message)
+{
+    _errorString = message;
+    emit errorStringChanged();
+    return false;
 }
 
-
-void Utily::saveFile(const QString &file,const QString& data)
+QString Utily::localPath(const QUrl &url)
 {
-    auto url =  resolveUrl(file);
-    QFile fileFetch(url);
-    if (!fileFetch.open(QIODevice::WriteOnly | QIODevice::Text))
-        return;
-
-    QTextStream out(&fileFetch);
-    out<<data;
+    if (url.scheme() == QLatin1String("qrc"))
+        return QLatin1Char(':') + url.path();
+    return url.toLocalFile();
 }
 
-void Utily::compileApp(const QString& AppName)
+QString Utily::readFile(const QUrl &file)
 {
-    qDebug()<<"begin to compile.....";
-    //this part resolve the app dir and the app name
-    QFileInfo info(resolveUrl(AppName));
-    _exeCompileInfo = info;
-    auto exeName = info.fileName();
-
-    auto exeDir = info.path();
-
-    QDir dir;
-    QDir dirToCopy;
-
-    const auto AppDir = _appDirName+"/platform";
-    QDir::setCurrent(AppDir);
-    auto allFilesAndDirs = dir.entryInfoList(QDir::Files);
-    dirToCopy.cd(exeDir);
-    foreach (const auto& el, allFilesAndDirs) {
-            qDebug()<<"name: "<<el.fileName()<<"size: "<<el.size();
-            QFile::copy(el.absoluteFilePath(),exeDir+"//"+el.fileName());
+    QFile source(localPath(file));
+    if (!source.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        fail(tr("Impossible de lire %1 : %2").arg(source.fileName(), source.errorString()));
+        return QString();
     }
-    dirToCopy.rename("untitled4.exe",exeName);
+    const QByteArray data = source.readAll();
+    QStringDecoder utf8(QStringDecoder::Utf8);
+    const QString text = utf8(data);
+    // the Qt 5 versions wrote files in the Windows code page instead of UTF-8
+    return utf8.hasError() ? QString::fromLatin1(data) : text;
 }
 
-void Utily::saveToComplile(const QString &file,const QString& data)
+bool Utily::writeFile(const QString &path, const QString &data)
 {
-
-    QFile fileFetch(file);
-    if (!fileFetch.open(QIODevice::WriteOnly | QIODevice::Text))
-        return;
-    fileFetch.write(data.toUtf8());
-    fileFetch.close();
-    compileApp(_readyToCompileFile);
+    // QSaveFile leaves the previous version untouched if the writing fails
+    QSaveFile target(path);
+    if (!target.open(QIODevice::WriteOnly | QIODevice::Text)
+            || target.write(data.toUtf8()) < 0 || !target.commit())
+        return fail(tr("Impossible d'enregistrer %1 : %2").arg(path, target.errorString()));
+    return true;
 }
 
-void Utily::toAndroidApk(const QString &apk)
+bool Utily::saveFile(const QUrl &file, const QString &data)
 {
-    auto url =  resolveUrl(apk);
-    _apkCompileInfo = QFileInfo(url);
-    QProcess apkProcess;
-    QDir::setCurrent(_appDirName+"/build-tools/24.0.3/");
-    apkProcess.execute(_appDirName+"/build-tools/24.0.3/aapt.exe", QStringList() <<"remove"
-                                                                   <<"-v"
-                                                                    <<"app-debug.apk"
-                                                                    <<"assets/compile.js");
-    apkProcess.execute(_appDirName+"/build-tools/24.0.3/aapt.exe", QStringList() <<"add"
-                                                                   <<"-v"
-                                                                    <<"app-debug.apk"
-                                                                    <<"assets/compile.js");
-    apkProcess.execute(_appDirName+"/build-tools/24.0.3/zipalign.exe", QStringList()
-                                                                    <<"100"
-                                                                    <<"app-debug.apk"
-                                                                    <<url);
-    QDir::setCurrent(_apkCompileInfo.absoluteDir().absolutePath());
-
+    return writeFile(localPath(file), data);
 }
 
-// the function show the executable directory by lunshing cmd command prompt
-void Utily::showCompileExplorerDir()
+bool Utily::replaceWithCopy(const QString &source, const QString &target)
 {
-    QProcess exeProcess;
-    QDir::setCurrent(_exeCompileInfo.absoluteDir().absolutePath());
-    exeProcess.execute("explorer.exe",QStringList()<<".");
+    if (QFile::exists(target) && !QFile::remove(target))
+        return fail(tr("Impossible de remplacer %1").arg(target));
+    if (!QFile::copy(source, target))
+        return fail(tr("Impossible de copier %1 vers %2").arg(source, target));
+    return true;
 }
 
-void Utily::showCompileApkExplorerDir()
+bool Utily::compileApp(const QUrl &exe, const QString &script)
 {
-    QProcess exeProcess;
-    QDir::setCurrent(_apkCompileInfo.absoluteDir().absolutePath());
-    exeProcess.execute("explorer.exe",QStringList()<<".");
+    const QFileInfo target(localPath(exe));
+    const QDir targetDir = target.absoluteDir();
+    const QDir platform(_appDir + "/platform");
+    if (!platform.exists(runtimeExe))
+        return fail(tr("Compilation impossible : %1 est introuvable.")
+                    .arg(QDir::toNativeSeparators(platform.filePath(runtimeExe))));
+
+    const auto files = platform.entryInfoList(QDir::Files);
+    for (const QFileInfo &file : files) {
+        if (file.fileName() == runtimeScript || file.fileName() == runtimeExe)
+            continue;
+        // libraries shared with a program that was compiled earlier in this folder
+        if (targetDir.exists(file.fileName()))
+            continue;
+        if (!replaceWithCopy(file.absoluteFilePath(), targetDir.filePath(file.fileName())))
+            return false;
+    }
+    return writeFile(targetDir.filePath(runtimeScript), script)
+            && replaceWithCopy(platform.filePath(runtimeExe), target.absoluteFilePath());
 }
 
+bool Utily::runTool(const QString &program, const QStringList &arguments, const QString &workingDir)
+{
+    QProcess process;
+    process.setWorkingDirectory(workingDir);
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(program, arguments);
+    if (!process.waitForStarted())
+        return fail(tr("Impossible de lancer %1 : %2").arg(program, process.errorString()));
+    process.waitForFinished(-1);
+    if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0)
+        return fail(tr("%1 a échoué : %2").arg(QFileInfo(program).fileName(),
+                                               QString::fromLocal8Bit(process.readAll()).trimmed()));
+    return true;
+}
 
-QString Utily::resolveUrl(QString url){
-    QString cleannd = "";
-    for(auto i = 8; i< url.length();i++)
-        cleannd.append(url[i]);
-    return cleannd;
+bool Utily::toAndroidApk(const QUrl &apk, const QString &script)
+{
+#ifdef Q_OS_WIN
+    const QString suffix = QStringLiteral(".exe");
+#else
+    const QString suffix;
+#endif
+    const QDir tools(_appDir + "/build-tools/24.0.3");
+    const QString aapt = tools.filePath("aapt" + suffix);
+    const QString zipalign = tools.filePath("zipalign" + suffix);
+    const QString model = tools.filePath("app-debug.apk");
+    for (const QString &needed : { aapt, zipalign, model }) {
+        if (!QFile::exists(needed))
+            return fail(tr("Compilation impossible : %1 est introuvable.")
+                        .arg(QDir::toNativeSeparators(needed)));
+    }
+
+    // work on a copy: the installation folder is often read-only
+    QTemporaryDir work;
+    if (!work.isValid())
+        return fail(work.errorString());
+    const QString copy = work.filePath("app.apk");
+    const QString asset = QStringLiteral("assets/compile.js");
+    if (!replaceWithCopy(model, copy) || !QDir(work.path()).mkdir("assets")
+            || !writeFile(work.filePath(asset), script))
+        return false;
+    QFile::setPermissions(copy, QFile::permissions(copy) | QFile::WriteOwner);
+
+    // the model may not contain the asset yet, so a failure is normal here
+    QProcess remove;
+    remove.setWorkingDirectory(work.path());
+    remove.start(aapt, { "remove", copy, asset });
+    remove.waitForFinished(-1);
+
+    return runTool(aapt, { "add", copy, asset }, work.path())
+            && runTool(zipalign, { "-f", "4", copy, localPath(apk) }, work.path());
+}
+
+bool Utily::showInFolder(const QUrl &file)
+{
+    const QString folder = QFileInfo(localPath(file)).absolutePath();
+    return QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
+}
+
+QUrl Utily::exampleFile(const QString &name) const
+{
+    // examples installed next to the program win over the built-in ones
+    const QString installed = _appDir + "/exemples/" + name;
+    if (QFile::exists(installed))
+        return QUrl::fromLocalFile(installed);
+    return QUrl("qrc:/exemples/" + name);
+}
+
+QUrl Utily::autosaveFile() const
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(folder);
+    return QUrl::fromLocalFile(folder + "/enregistrement_automatique.kdk");
 }
 
 void Utily::loadArgFile(const QString &file)
 {
-     _argFile = file;
-     emit argFileChanged();
+    _argFile = QUrl::fromUserInput(file, QDir::currentPath(), QUrl::AssumeLocalFile);
+    emit argFileChanged();
 }

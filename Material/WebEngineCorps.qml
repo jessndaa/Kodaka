@@ -1,53 +1,51 @@
-import QtQuick 2.0
-import QtWebEngine 1.4
+import QtQuick
+import QtWebEngine
 import "Tool" as Tl
-import "../Window/MainApp.js" as Js
 Item {
     id: root
     property alias url: engine.url
     property alias engine: engine
-    property alias loading: engine.loading
-    property variant request
-    property string file: ""
-    property alias loadingProgress: engine.loadProgress
+    //pending dialog of the page, which waits until it gets an answer
+    property var request: null
+    signal loaded
+    signal crashed
     WebEngineView {
         id:engine
-        url: "http://www.qt.io"
         anchors.fill: parent
-        property string jsFromCode
 
-        onJavaScriptDialogRequested:{
-            request.accepted = true
-            switch(request.type){
-                case JavaScriptDialogRequest.DialogTypeAlert:
-                    break;
-                case JavaScriptDialogRequest.DialogTypePrompt:
-                    root.request = request
-                    alertDialogue.visible = true
-                    break;
-                default:
-                    break;
-            }
-
+        onLoadingChanged: function(info){
+            if(info.status === WebEngineView.LoadSucceededStatus) root.loaded()
         }
-        onJavaScriptConsoleMessage: {
-            console.log(message)
-            try{
-                var query = JSON.parse(message)
-                Js.runQuery(root.file, query)
-            }
-            catch(e){console.log(e.message)}
+        onRenderProcessTerminated: {
+            root.request = null
+            alertDialogue.visible = false
+            root.crashed()
+            Qt.callLater(engine.reload)
+        }
+        //Blockly asks for the names of the variables with prompt(); the alerts
+        //and the confirmations keep the standard dialogs
+        onJavaScriptDialogRequested: function(request){
+            if(request.type !== JavaScriptDialogRequest.DialogTypePrompt) return
+            request.accepted = true
+            root.request = request
+            alertDialogue.message = request.message
+            alertDialogue.prompt = request.defaultText
+            alertDialogue.visible = true
         }
     }
     Tl.AlertDialogue{
         id:alertDialogue
         visible: false
         anchors.centerIn: parent
-        onVisibleChanged:textFocus = visible
         onAccept: {
-            root.request.dialogAccept(prompt)
-            prompt = ""
             alertDialogue.visible = false
+            root.request.dialogAccept(prompt)
+            root.request = null
+        }
+        onReject: {
+            alertDialogue.visible = false
+            root.request.dialogReject()
+            root.request = null
         }
     }
     Behavior on opacity {
@@ -62,8 +60,5 @@ Item {
     }
     function open(){
         opacity = 1.0
-    }
-    function hide(){
-        visible=false;
     }
 }
