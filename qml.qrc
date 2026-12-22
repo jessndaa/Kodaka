@@ -81,25 +81,6 @@
         <file>Material/Tool/deafault/saveicon.png</file>
         <file>Window/icons/Delete_64px.png</file>
         <file>Window/consoleView/PromptDialogue.qml</file>
-        <file>Window/consoleView/EmojiDialogue.qml</file>
-        <file>Window/consoleView/images/Crazy_48px.png</file>
-        <file>Window/consoleView/images/Crying_48px.png</file>
-        <file>Window/consoleView/images/Crying_50px.png</file>
-        <file>Window/consoleView/images/Nerd_40px.png</file>
-        <file>Window/consoleView/images/Nerd_48px.png</file>
-        <file>Window/consoleView/images/Neutral_52px.png</file>
-        <file>Window/consoleView/images/Surprised_48px.png</file>
-        <file>Window/consoleView/images/Swearing Female_48px.png</file>
-        <file>Window/consoleView/images/Wink_50px.png</file>
-        <file>Block/AppCore/media/emoji/Crazy_48px.png</file>
-        <file>Block/AppCore/media/emoji/Crying_48px.png</file>
-        <file>Block/AppCore/media/emoji/Crying_50px.png</file>
-        <file>Block/AppCore/media/emoji/Nerd_40px.png</file>
-        <file>Block/AppCore/media/emoji/Nerd_48px.png</file>
-        <file>Block/AppCore/media/emoji/Neutral_52px.png</file>
-        <file>Block/AppCore/media/emoji/Surprised_48px.png</file>
-        <file>Block/AppCore/media/emoji/Swearing Female_48px.png</file>
-        <file>Block/AppCore/media/emoji/Wink_50px.png</file>
         <file>logo/KDK_Logo.png</file>
         <file>Block/AppCore/git.js</file>
         <file>Material/Tool/deafault/bg.png</file>
@@ -123,125 +104,6 @@
         <file>Window/icons/logo kdk (2).png</file>
         <file>logo/iconekdk.png</file>
         <file>iconekdk.png</file>
-        <file>Window/consoleView/images/Agent Smith_48px.png</file>
-        <file>Window/consoleView/images/Android OS_48px.png</file>
-        <file>Window/consoleView/images/Angel_48px.png</file>
-        <file>Window/consoleView/images/Apple_48px.png</file>
-        <file>Window/consoleView/images/Avatar_48px.png</file>
-        <file>Window/consoleView/images/Boxing 2_48px.png</file>
-        <file>Window/consoleView/images/Brain_48px.png</file>
-        <file>Window/consoleView/images/Breastfeeding_48px.png</file>
-        <file>Window/consoleView/images/Bride_48px.png</file>
-        <file>Window/consoleView/images/Controller_48px.png</file>
-        <file>Window/consoleView/images/Cool_48px.png</file>
-        <file>Window/consoleView/images/Corgi_48px.png</file>
-        <file>Window/consoleView/images/Date Man Woman_48px.png</file>
-        <file>Window/consoleView/images/DJ_48px.png</file>
-        <file>Window/consoleView/images/Evil_48px.png</file>
-        <file>Window/consoleView/images/Folder_48px.png</file>
-        <file>Window/consoleView/images/Fortune Teller_48px.png</file>
-        <file>Window/consoleView/images/Frankensteins Monster_48px.png</file>
-        <file>Window/consoleView/images/Fsociety Mask_48px.png</file>
-        <file>Window/consoleView/images/Geisha_48px.png</file>
-        <file>Window/consoleView/images/Groom_48px.png</file>
-        <file>Window/consoleView/images/Guest Female_48px.png</file>
-        <file>Window/consoleView/images/Hand Cursor_48px.png</file>
-        <file>Window/consoleView/images/Happy_48px.png</file>
-        <file>Window/consoleView/images/Hearing_48px.png</file>
-        <file>Window/consoleView/images/Heart With Arrow_48px.png</file>
-        <file>Window/consoleView/images/In Love_48px.png</file>
-        <file>Window/consoleView/images/Jumper_48px.png</file>
-        <file>Window/consoleView/images/Kiss_48px.png</file>
-        <file>Window/consoleView/images/Knitted Frog_48px.png</file>
-        <file>Window/consoleView/images/Like Filled_48px.png</file>
-        <file>Window/consoleView/images/Like It_48px.png</file>
-        <file>Window/consoleView/images/Linux_48px.png</file>
-        <file>Window/consoleView/images/LOL_48px.png</file>
-        <file>Window/consoleView/images/Mental State_48px.png</file>
-        <file>Window/consoleView/images/Mime_48px.png</file>
-        <file>Window/consoleView/images/Mouse Right Click_48px.png</file>
-        <file>Window/consoleView/images/Pig_48px.png</file>
-        <file>Window/consoleView/images/Print_48px.png</file>
-        <file>Window/consoleView/images/Python_48px.png</file>
-        <file>Window/consoleView/images/Question_48px.png</file>
-        <file>Window/consoleView/images/Save_48px.png</file>
-        <file>Window/consoleView/images/Silent_48px.png</file>
-        <file>Window/consoleView/images/Sleep_48px.png</file>
-        <file>Window/consoleView/images/Steve Jobs_48px.png</file>
-        <file>Window/consoleView/images/Tango_48px.png</file>
-        <file>Window/consoleView/images/Trinity_48px.png</file>
-        <file>Window/consoleView/images/Under Computer_48px.png</file>
-        <file>Window/consoleView/images/USB Disconnected_48px.png</file>
-        <file>Window/consoleView/images/USB Off_48px.png</file>
-        <file>Window/consoleView/images/Vampire_48px.png</file>
-        <file>Window/consoleView/images/Venom Head_48px.png</file>
-        <file>Window/consoleView/images/Watch TV in Bed_48px.png</file>
-        <file>Window/consoleView/images/Windows_48px.png</file>
-        <file>Window/consoleView/images/Wink_48px.png</file>
-        <file>Window/consoleView/images/Workstation_48px.png</file>
-        <file>Window/consoleView/images/Zombie_48px.png</file>
-        <file>Block/AppCore/media/emoji/Agent Smith_48px.png</file>
-        <file>Block/AppCore/media/emoji/Android OS_48px.png</file>
-        <file>Block/AppCore/media/emoji/Angel_48px.png</file>
-        <file>Block/AppCore/media/emoji/Apple_48px.png</file>
-        <file>Block/AppCore/media/emoji/Avatar_48px.png</file>
-        <file>Block/AppCore/media/emoji/Boxing 2_48px.png</file>
-        <file>Block/AppCore/media/emoji/Brain_48px.png</file>
-        <file>Block/AppCore/media/emoji/Brain_48px_1.png</file>
-        <file>Block/AppCore/media/emoji/Breastfeeding_48px.png</file>
-        <file>Block/AppCore/media/emoji/Bride_48px.png</file>
-        <file>Block/AppCore/media/emoji/Computer_40px.png</file>
-        <file>Block/AppCore/media/emoji/Controller_48px.png</file>
-        <file>Block/AppCore/media/emoji/Cool_48px.png</file>
-        <file>Block/AppCore/media/emoji/Corgi_48px.png</file>
-        <file>Block/AppCore/media/emoji/Date Man Woman_48px.png</file>
-        <file>Block/AppCore/media/emoji/DJ_48px.png</file>
-        <file>Block/AppCore/media/emoji/Evil_48px.png</file>
-        <file>Block/AppCore/media/emoji/Folder_48px.png</file>
-        <file>Block/AppCore/media/emoji/Fortune Teller_48px.png</file>
-        <file>Block/AppCore/media/emoji/Frankensteins Monster_48px.png</file>
-        <file>Block/AppCore/media/emoji/Fsociety Mask_48px.png</file>
-        <file>Block/AppCore/media/emoji/Geisha_48px.png</file>
-        <file>Block/AppCore/media/emoji/Groom_48px.png</file>
-        <file>Block/AppCore/media/emoji/Guest Female_48px.png</file>
-        <file>Block/AppCore/media/emoji/Hand Cursor_48px.png</file>
-        <file>Block/AppCore/media/emoji/Happy_48px.png</file>
-        <file>Block/AppCore/media/emoji/Happy_96px.png</file>
-        <file>Block/AppCore/media/emoji/Hearing_48px.png</file>
-        <file>Block/AppCore/media/emoji/Heart With Arrow_48px.png</file>
-        <file>Block/AppCore/media/emoji/In Love_48px.png</file>
-        <file>Block/AppCore/media/emoji/Jumper_48px.png</file>
-        <file>Block/AppCore/media/emoji/Kiss_48px.png</file>
-        <file>Block/AppCore/media/emoji/Knitted Frog_48px.png</file>
-        <file>Block/AppCore/media/emoji/Like Filled_48px.png</file>
-        <file>Block/AppCore/media/emoji/Like It_48px.png</file>
-        <file>Block/AppCore/media/emoji/Linux_48px.png</file>
-        <file>Block/AppCore/media/emoji/LOL_48px.png</file>
-        <file>Block/AppCore/media/emoji/Mental State_48px.png</file>
-        <file>Block/AppCore/media/emoji/Mime_48px.png</file>
-        <file>Block/AppCore/media/emoji/Mouse Right Click_48px.png</file>
-        <file>Block/AppCore/media/emoji/Pig_48px.png</file>
-        <file>Block/AppCore/media/emoji/Pokemon_40px.png</file>
-        <file>Block/AppCore/media/emoji/Print_48px.png</file>
-        <file>Block/AppCore/media/emoji/Python_48px.png</file>
-        <file>Block/AppCore/media/emoji/Question_48px.png</file>
-        <file>Block/AppCore/media/emoji/Save_48px.png</file>
-        <file>Block/AppCore/media/emoji/Silent_48px.png</file>
-        <file>Block/AppCore/media/emoji/Sleep_48px.png</file>
-        <file>Block/AppCore/media/emoji/Steve Jobs_48px.png</file>
-        <file>Block/AppCore/media/emoji/Tango_48px.png</file>
-        <file>Block/AppCore/media/emoji/Trinity_48px.png</file>
-        <file>Block/AppCore/media/emoji/Under Computer_40px.png</file>
-        <file>Block/AppCore/media/emoji/Under Computer_48px.png</file>
-        <file>Block/AppCore/media/emoji/USB Disconnected_48px.png</file>
-        <file>Block/AppCore/media/emoji/USB Off_48px.png</file>
-        <file>Block/AppCore/media/emoji/Vampire_48px.png</file>
-        <file>Block/AppCore/media/emoji/Venom Head_48px.png</file>
-        <file>Block/AppCore/media/emoji/Watch TV in Bed_48px.png</file>
-        <file>Block/AppCore/media/emoji/Windows_48px.png</file>
-        <file>Block/AppCore/media/emoji/Wink_48px.png</file>
-        <file>Block/AppCore/media/emoji/Workstation_48px.png</file>
-        <file>Block/AppCore/media/emoji/Zombie_48px.png</file>
         <file>iconekdkdesktop.ico</file>
         <file>Block/AppCore/js/php_compressed.js</file>
         <file>Block/AppCore/js/python_compressed.js</file>
@@ -256,10 +118,8 @@
         <file>Window/LicencingWindowForm.ui.qml</file>
         <file>Window/ButtonType/ButtomLicence.qml</file>
         <file>Material/Tool/deafault/exe_.png</file>
-        <file>Window/Emoji.js</file>
         <file>Window/CompileBadge.qml</file>
         <file>Material/Tool/deafault/Android_.png</file>
-        <file>Window/consoleView/images/Pokemon_40px.png</file>
         <file>exemples/Liste.kdk</file>
         <file>exemples/table_de_multiplication.kdk</file>
         <file>exemples/divers.kdk</file>

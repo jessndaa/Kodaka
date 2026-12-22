@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import QtTest
-import "qrc:/Window/Emoji.js" as Emoji
 
 TestCase {
     id: test
@@ -157,9 +156,10 @@ TestCase {
         var emojis = js("EMOJIS")
         verify(emojis.length > 50)
         for(var i = 0; i < emojis.length; i++){
-            compare(Emoji.single("<emoji>" + emojis[i][2] + "</emoji>"), emojis[i][1])
-            verify(testSetup.resourceExists("Window/consoleView/images/" + emojis[i][1]), emojis[i][1])
-            verify(testSetup.resourceExists("Block/AppCore/media/emoji/" + emojis[i][1]), emojis[i][1])
+            js("addBlocks('<xml><block type=\"text_print\"><value name=\"TEXT\"><block type=\"" + emojis[i][0] + "\"></block></value></block></xml>', true)")
+            var languages = ["JavaScript", "Python", "PHP"]
+            for(var l = 0; l < languages.length; l++)
+                verify(exportOf(languages[l]).indexOf("'" + emojis[i][1] + "'") > 0, emojis[i][0])
         }
     }
 
@@ -172,6 +172,13 @@ TestCase {
         app.api.runprograme()
         tryVerify(function(){ return messageCount() === 0 }, 5000)
         tryVerify(function(){ return messageCount() === 5 }, 15000)
+    }
+
+    function test_emojiInConsole(){
+        openExample("hello_kodaka.kdk")
+        app.api.runprograme()
+        tryVerify(function(){ return messageCount() === 2 }, 15000)
+        compare(consoleWindow.messages.get(1).message, "\uD83D\uDE0A")
     }
 
     function test_question(){

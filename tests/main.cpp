@@ -40,7 +40,6 @@ public slots:
         engine->rootContext()->setContextProperty("testSetup", this);
     }
     bool makeFolder(const QString &name) { return QDir(_dir.path()).mkpath(name); }
-    bool resourceExists(const QString &name) { return QFile::exists(":/" + name); }
 
 private:
     void write(const QString &name, const QByteArray &data)

@@ -43,4 +43,10 @@ qmake tests.pro
 nmake check  (make check on Linux and macOS, xvfb-run make check without a screen)
 ```
 
+## Emojis
+
+The emoji blocks are Unicode characters, defined in `Block/AppCore/Addons.js`. The system draws them with its own font, so they look slightly different on Windows, Android, macOS and Linux. On Linux, install a color emoji font such as `fonts-noto-color-emoji`.
+
+## Distribution
+
 To make sure that a distribution is complete, try it on a computer without Qt.

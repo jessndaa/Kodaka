@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Window
 import QtWebEngine
-import "Emoji.js" as Emoji
 
 // Window that runs a program and shows its messages and its questions
 Window{
@@ -148,7 +147,9 @@ Window{
                 required property bool isQuestion
                 required property string answer
                 required property bool answered
-                readonly property string emoji: isQuestion ? "" : Emoji.single(message)
+                //a message that is a single emoji is shown larger
+                readonly property bool isEmoji: !isQuestion
+                    && /^([\u2190-\u2BFF]|[\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?$/.test(message)
 
                 width: ListView.view.width
                 height: box.height
@@ -157,30 +158,20 @@ Window{
                     id: box
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width * 0.80
-                    height: wrapper.emoji !== "" ? 40
-                          : wrapper.isQuestion ? label.height + editor.height + 26
-                          : label.height + 30
-                    color: wrapper.emoji !== "" ? "#00a4d9"
+                    height: wrapper.isQuestion ? label.height + editor.height + 26
+                          : label.height + (wrapper.isEmoji ? 12 : 30)
+                    color: wrapper.isEmoji ? "#00a4d9"
                          : wrapper.isQuestion ? "#231f20" : "#e52784"
 
-                    Image {
-                        anchors.centerIn: parent
-                        width: 35
-                        height: 35
-                        visible: wrapper.emoji !== ""
-                        source: visible ? "consoleView/images/" + wrapper.emoji : ""
-                        fillMode: Image.PreserveAspectFit
-                    }
                     Text {
                         id: label
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: wrapper.isQuestion ? 8 : 15
+                        y: wrapper.isQuestion ? 8 : wrapper.isEmoji ? 6 : 15
                         width: parent.width * 0.85
-                        visible: wrapper.emoji === ""
                         color: "white"
-                        font.pixelSize: wrapper.isQuestion ? 12 : 16
-                        textFormat: Text.StyledText
-                        text: Emoji.toRichText(wrapper.message, "consoleView/images")
+                        font.pixelSize: wrapper.isQuestion ? 12 : wrapper.isEmoji ? 28 : 16
+                        textFormat: Text.PlainText
+                        text: wrapper.message
                         horizontalAlignment: Text.AlignHCenter
                         wrapMode: Text.Wrap
                     }
