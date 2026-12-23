@@ -14,17 +14,6 @@ var workSpace = Blockly.inject(blocklyDiv,
             minScale: 0.3,
             scaleSpeed: 1.2},
         trashcan: true});
-var workSpace2 =Blockly.inject(blocklyDiv,
-    {media: 'media/',
-        toolbox: document.getElementById('toolbox'),
-        zoom:
-        {controls: true,
-            wheel: true,
-            startScale: 1.0,
-            maxScale: 3,
-            minScale: 0.3,
-            scaleSpeed: 1.2},
-        trashcan: true});
 var onresize = function(e) {
     // Compute the absolute coordinates and dimensions of blocklyArea.
     var element = blocklyArea;
@@ -40,7 +29,8 @@ var onresize = function(e) {
     blocklyDiv.style.top = y + 'px';
     blocklyDiv.style.width = blocklyArea.offsetWidth + 'px';
     blocklyDiv.style.height = blocklyArea.offsetHeight + 'px';
+    // Blockly's own resize handler ran before the new size was known
+    Blockly.svgResize(workSpace);
 };
 window.addEventListener('resize', onresize, false);
 onresize();
-Blockly.svgResize(workSpace);

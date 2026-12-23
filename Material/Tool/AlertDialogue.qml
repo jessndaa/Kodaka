@@ -1,14 +1,17 @@
-import QtQuick 2.4
+import QtQuick
 
 AlertDialogueForm {
+    id: root
     signal accept
-    boutton.onClicked: {
-        accept()
-    }
-    Behavior on x{
-        NumberAnimation{
-            duration: 500
-            easing.type: Easing.InCurve
+    signal reject
+    boutton.onClicked: accept()
+    cancel.onClicked: reject()
+    input.onAccepted: accept()
+    input.Keys.onEscapePressed: reject()
+    onVisibleChanged: {
+        if(visible){
+            input.forceActiveFocus()
+            input.selectAll()
         }
     }
 }

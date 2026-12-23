@@ -1,6 +1,5 @@
-import QtQuick 2.0
+import QtQuick
 import "Tool" as Tl
-import "../Window/MainApp.js" as Js
 Rectangle{
     width: 40
     height: 600
@@ -10,7 +9,6 @@ Rectangle{
     signal helpClicked
     signal newClicked
     signal openClicked
-    signal debugCliked
     signal saveClicked
     signal androidClicked
     signal exeClicked
@@ -27,7 +25,7 @@ Rectangle{
                 width: 25
                 height: 25
                 anchors.horizontalCenterOffset: 0
-                icon: "Tool/deafault/new.png"
+                icon: Qt.resolvedUrl("Tool/deafault/new.png")
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: .83
                 onClick: {
@@ -38,7 +36,7 @@ Rectangle{
                 width: 25
                 height: 25
                 anchors.horizontalCenterOffset: 0
-                icon: "Tool/deafault/open.png"
+                icon: Qt.resolvedUrl("Tool/deafault/open.png")
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: .83
                 onClick: {
@@ -49,7 +47,7 @@ Rectangle{
                 width: 25
                 height: 25
                 anchors.horizontalCenterOffset: 0
-                icon: "Tool/deafault/saveicon.png"
+                icon: Qt.resolvedUrl("Tool/deafault/saveicon.png")
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: .83
                 onClick: {
@@ -78,7 +76,7 @@ Rectangle{
                 width: 25
                 height: 25
                 anchors.horizontalCenterOffset: 0
-                icon: "Tool/deafault/exe.png"
+                icon: Qt.resolvedUrl("Tool/deafault/exe.png")
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: .83
                 onClick: {
@@ -90,7 +88,7 @@ Rectangle{
                 width: 25
                 height: 25
                 anchors.horizontalCenterOffset: 0
-                icon: "Tool/deafault/android.png"
+                icon: Qt.resolvedUrl("Tool/deafault/android.png")
                 anchors.horizontalCenter: parent.horizontalCenter
                 opacity: .83
                 onClick: {
@@ -107,7 +105,7 @@ Rectangle{
             width: 25
             height: 25
             anchors.horizontalCenterOffset: 0
-            icon: "Tool/deafault/help.png"
+            icon: Qt.resolvedUrl("Tool/deafault/help.png")
             anchors.horizontalCenter: parent.horizontalCenter
             opacity: 0.75
             onClick: {

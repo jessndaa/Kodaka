@@ -1,12 +1,11 @@
-import QtQuick 2.7
-import QtQuick.Controls 2.1
+import QtQuick
+import QtQuick.Controls
 Rectangle{
     id:loaderEngine
     width: 64
     height: 64
     color:"transparent"
     anchors.centerIn: parent
-    visible: webengine.loading ? true: false
 
     BusyIndicator {
         id: control

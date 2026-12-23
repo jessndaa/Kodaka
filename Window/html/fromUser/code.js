@@ -3,5 +3,9 @@
  */
 
 function run(code) {
-    eval(decodeURI(code))
+    try {
+        eval(code)
+    } catch (e) {
+        alert("Erreur : " + e.message)
+    }
 }

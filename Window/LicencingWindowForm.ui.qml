@@ -1,6 +1,6 @@
-import QtQuick 2.4
+import QtQuick
 import "ButtonType"
-import QtQuick.Controls 2.2
+import QtQuick.Controls
 
 Item {
     width: 640
@@ -41,7 +41,7 @@ Item {
                   x: 14
                   y: 11
                   width: 593; height: 383
-                  contentWidth: 400; contentHeight: 500
+                  contentWidth: width; contentHeight: content.height + 40
                   clip: true
 
                   Text {
@@ -255,10 +255,7 @@ Item {
                   id: vbar
                   x: 612
                   width: 11
-                  hoverEnabled: true
-                  active: hovered || pressed
                   orientation: Qt.Vertical
-                  size: frame.height / content.height
               }
           }
     }

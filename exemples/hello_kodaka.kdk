@@ -1,0 +1,16 @@
+<xml xmlns="http://www.w3.org/1999/xhtml">
+  <block type="text_print" x="60" y="60">
+    <value name="TEXT">
+      <block type="text">
+        <field name="TEXT">Mbote ! Bonjour Kodaka</field>
+      </block>
+    </value>
+    <next>
+      <block type="text_print">
+        <value name="TEXT">
+          <block type="Happy_emoji"/>
+        </value>
+      </block>
+    </next>
+  </block>
+</xml>

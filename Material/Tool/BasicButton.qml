@@ -1,4 +1,4 @@
-import QtQuick 2.0
+import QtQuick
 
 Rectangle {
     id:root
@@ -8,7 +8,9 @@ Rectangle {
     height: 25
     color: "#22f0b7"
     signal clicked
+    property alias text: label.text
     Text {
+        id: label
         anchors.centerIn: parent
         color: "#ffffff"
         text: qsTr("creer")

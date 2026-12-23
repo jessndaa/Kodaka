@@ -3,69 +3,51 @@
 
 #include <QObject>
 #include <QString>
-#include <QFileInfo>
+#include <QUrl>
 
+// File and compilation services offered to QML under the name "Utility".
+// Functions that can fail return false (or an empty string) and describe the
+// problem in errorString.
 class Utily : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(QString appDirLoc READ appDirLoc WRITE setAppDirLoc NOTIFY appDirLocChanged)
-    Q_PROPERTY(QString readyToCompileFile READ readyToCompileFile WRITE setReadyToCompileFile NOTIFY readyToCompileFileChanged)
-    Q_PROPERTY(QString argFile READ argFile WRITE setArgFile NOTIFY argFileChanged)
+    Q_PROPERTY(QUrl argFile READ argFile NOTIFY argFileChanged)
+    Q_PROPERTY(QUrl autosaveFile READ autosaveFile CONSTANT)
+    Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
 
 public:
-    explicit Utily(QObject *parent = nullptr);
-    Utily(QString appDirName);
-    Q_INVOKABLE QString readFile(const QString& file);
-    Q_INVOKABLE void saveFile(const QString& file, const QString &data);
-    Q_INVOKABLE void compileApp(const QString&);
-    Q_INVOKABLE void saveToComplile(const QString &file,const QString& data);
-    Q_INVOKABLE void toAndroidApk(const QString&);
-    Q_INVOKABLE void showCompileExplorerDir();
-    Q_INVOKABLE void showCompileApkExplorerDir();
+    explicit Utily(const QString &appDir, QObject *parent = nullptr);
 
-    ~Utily(){
+    Q_INVOKABLE QString readFile(const QUrl &file);
+    Q_INVOKABLE bool saveFile(const QUrl &file, const QString &data);
+    // creates a Windows program that runs the given JavaScript code
+    Q_INVOKABLE bool compileApp(const QUrl &exe, const QString &script);
+    // creates an Android package that runs the given JavaScript code
+    Q_INVOKABLE bool toAndroidApk(const QUrl &apk, const QString &script);
+    // opens the folder that contains the file in the system's file explorer
+    Q_INVOKABLE bool showInFolder(const QUrl &file);
+    Q_INVOKABLE QUrl exampleFile(const QString &name) const;
 
-    }
-    void loadArgFile(const QString&);
-    QString resolveUrl(QString url);
-
-    QString readyToCompileFile()const{
-       return _readyToCompileFile;
-    }
-    QString argFile() const{
-        return _argFile;
-    }
-
-    void setReadyToCompileFile(const QString& infoChek){
-        _readyToCompileFile = infoChek;
-        emit readyToCompileFileChanged();
-    }
-
-    QString appDirLoc()const{
-        return _appDirLoc;
-    }
-    void setAppDirLoc(QString& newDir){
-        _appDirLoc = newDir;
-        emit appDirLocChanged();
-    }
-
-    void setArgFile(const QString &file){
-        _argFile = file;
-        emit argFileChanged();
-    }
+    // file given on the command line (double click on a .kdk file)
+    void loadArgFile(const QString &file);
+    QUrl argFile() const { return _argFile; }
+    QUrl autosaveFile() const;
+    QString errorString() const { return _errorString; }
 
 signals:
-    void appDirLocChanged();
-    void readyToCompileFileChanged();
     void argFileChanged();
-public slots:
-private :
-    QString _appDirName;
-    QString _appDirLoc;
-    QString _readyToCompileFile;
-    QFileInfo _exeCompileInfo;
-    QFileInfo _apkCompileInfo;
-    QString _argFile;
+    void errorStringChanged();
+
+private:
+    static QString localPath(const QUrl &url);
+    bool writeFile(const QString &path, const QString &data);
+    bool replaceWithCopy(const QString &source, const QString &target);
+    bool runTool(const QString &program, const QStringList &arguments, const QString &workingDir);
+    bool fail(const QString &message);
+
+    QString _appDir;
+    QUrl _argFile;
+    QString _errorString;
 };
 
 #endif // UTILY_H

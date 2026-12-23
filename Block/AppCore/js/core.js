@@ -2,74 +2,76 @@
  * Created by Jessy NDAYA on 10/20/2017.
  */
 
-const RUN_PROGRAME      = 0x000001
-const WORKSPACE         = 0x000002
-const WORKSPACEtoJS     = 0x000003
-const COMPILEJS         = 0x000004
-const WORKSPACEtoPython = 0x000005
-const WORKSPACEtoPHP    = 0x000006
-const WORKSPACEtoJSAndroid   = 0x000007
+// Functions called by the application (Window/MainApp.js) with runJavaScript().
+// Each one returns {ok: true, value: ...} or {ok: false, error: "..."}.
+function kodakaResult(action) {
+    try {
+        return {ok: true, value: action()};
+    } catch (e) {
+        return {ok: false, error: String((e && e.message) || e)};
+    }
+}
 
-function run() {
-    var script = Blockly.JavaScript.workspaceToCode(workSpace);
-    console.log(JSON.parse(toQuery(RUN_PROGRAME, script)).text);
-    console.log(toQuery(RUN_PROGRAME, script));
+function isWorkSpaceEmpty() {
+    return kodakaResult(function() {
+        return workSpace.getAllBlocks().length === 0;
+    });
 }
 
 function getWorkSpaceText() {
-    console.log(toQuery(WORKSPACE,generateXml()));
+    return kodakaResult(function() {
+        return Blockly.Xml.domToPrettyText(Blockly.Xml.workspaceToDom(workSpace));
+    });
 }
 
-function laoadWorkSpace(script){
-    realoadWorkSpace()
-    script = decodeURI(script)
-    var xml = Blockly.Xml.textToDom(script)
-    Blockly.Xml.domToWorkspace(xml, workSpace)
+// language: "JavaScript", "Python" or "PHP"
+function exportCode(language) {
+    return kodakaResult(function() {
+        return Blockly[language].workspaceToCode(workSpace);
+    });
 }
 
-function importWorkSpace(script) {
-    script = decodeURI(script)
-    var xml = Blockly.Xml.textToDom(script)
-    Blockly.Xml.domToWorkspace(xml, workSpace)
+function clearWorkSpace() {
+    return kodakaResult(function() {
+        workSpace.clear();
+    });
 }
 
-function exportToJSCode() {
-    var script = Blockly.JavaScript.workspaceToCode(workSpace);
-    console.log(toQuery(WORKSPACEtoJS,script))
-}
-function exportToJSCodeAndroid() {
-    var script = Blockly.JavaScript.workspaceToCode(workSpace);
-    console.log(toQuery(WORKSPACEtoJSAndroid,script))
-}
-
-function exportToPython() {
-    var script = Blockly.Python.workspaceToCode(workSpace);
-    console.log(toQuery(WORKSPACEtoPython,script))
-}
-
-function exportToPHP() {
-    var script = Blockly.PHP.workspaceToCode(workSpace);
-    console.log(toQuery(WORKSPACEtoPHP,script))
+function readBlocks(text) {
+    var xml = Blockly.Xml.textToDom(text);
+    if (xml.getElementsByTagName('parsererror').length)
+        throw new Error("ce n'est pas un projet Kodaka valide");
+    // Blockly accepts unknown blocks, but then no export works any more
+    ['block', 'shadow'].forEach(function(tag) {
+        Array.from(xml.getElementsByTagName(tag)).forEach(function(block) {
+            var type = block.getAttribute('type');
+            if (!Blockly.Blocks[type]) throw new Error("bloc inconnu : " + type);
+        });
+    });
+    return xml;
 }
 
-function CompileJS() {
-    var script = Blockly.JavaScript.workspaceToCode(workSpace);
-    console.log(toQuery(COMPILEJS,script))
+// Adds the blocks of a project to the workspace. If the project is damaged,
+// the workspace is left as it was.
+function addBlocks(text, clearFirst) {
+    return kodakaResult(function() {
+        var xml = readBlocks(text);
+        var backup = Blockly.Xml.workspaceToDom(workSpace);
+        try {
+            if (clearFirst) workSpace.clear();
+            Blockly.Xml.domToWorkspace(xml, workSpace);
+        } catch (e) {
+            workSpace.clear();
+            Blockly.Xml.domToWorkspace(backup, workSpace);
+            throw e;
+        }
+    });
 }
 
-
-
-function generateXml() {
-    var xmlDom = Blockly.Xml.workspaceToDom(workSpace)
-    var xmlText = Blockly.Xml.domToPrettyText(xmlDom)
-    return xmlText
+function loadWorkSpace(text) {
+    return addBlocks(text, true);
 }
 
-function realoadWorkSpace() {
-    workSpace.clear()
-}
-
-function toQuery(type, text) {
-    var query = {type:type, text:text}
-    return JSON.stringify(query)
+function importWorkSpace(text) {
+    return addBlocks(text, false);
 }
