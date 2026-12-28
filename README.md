@@ -164,7 +164,9 @@ Bug reports and pull requests are welcome. Before submitting a change:
 
 ## License
 
-This repository does not contain a license file for Kodaka itself yet. Google Blockly, included in `Block/AppCore/`, is distributed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+Kodaka Studio is licensed under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) for the copyright notices.
+
+Google Blockly, included in `Block/AppCore/`, is distributed under the same license. Qt is not part of this repository and has its own [license terms](https://www.qt.io/licensing/).
 
 ## Author
 
